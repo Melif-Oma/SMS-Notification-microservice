@@ -1,0 +1,46 @@
+name: SMS Microservice API Automation Tests
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  run-api-tests:
+    name: Run API Automation Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Checkout repository
+      - name: Checkout Repository
+        uses: actions/checkout@v3
+
+      # Step 2: Install Node.js
+      - name: Setup Node
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      # Step 3: Install Newman
+      - name: Install Newman
+        run: |
+          npm install -g newman
+          npm install -g newman-reporter-htmlextra
+
+      # Step 4: Run Postman Collection
+      - name: Run API Tests
+        run: |
+          newman run postman/SMS_API_Tests.postman_collection.json \
+          -e postman/SMS_ENV.postman_environment.json \
+          -r htmlextra \
+          --reporter-htmlextra-export test-report.html \
+          --reporter-htmlextra-title "SMS Microservice Test Report"
+
+      # Step 5: Upload HTML test report as GitHub artifact
+      - name: Upload Test Report
+        uses: actions/upload-artifact@v3
+        with:
+          name: SMS-Automation-Test-Report
+          path: test-report.html
